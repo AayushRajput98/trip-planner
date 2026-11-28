@@ -142,3 +142,22 @@ class IdDocument(BaseModel):
     name: str
     uploadedAt: str | None = None
 
+
+
+
+class JournalBullet(BaseModel):
+    text: str
+    time: str | None = None    # free text, e.g. "06:30" or "~2am"
+    place: str | None = None
+    kind: Literal["travel", "food", "coffee", "sight", "stay", "shop", "fun", "note"] = "note"
+
+
+class JournalEntry(BaseModel):
+    """What actually happened on one day of the trip — a short list of
+    bullets, separate from the planned timetable on Day."""
+    id: str | None = None
+    date: str                  # YYYY-MM-DD
+    title: str | None = None   # e.g. "Delhi → Jaipur → Pushkar"
+    dayRef: str | None = None  # the itinerary day it maps to, e.g. "Day 1"
+    highlight: str | None = None
+    bullets: list[JournalBullet] = []

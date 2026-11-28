@@ -3,7 +3,7 @@
    wiring, the person picker, settings modal.
    ========================================================================== */
 let TRIP = null;
-const TABS = ["overview", "itinerary", "expenses", "bookings", "history"];
+const TABS = ["overview", "itinerary", "journal", "expenses", "bookings", "history"];
 
 function wireTabs() {
   // Scoped to the top nav — the History sub-tabs (Timeline/Trash) reuse the
@@ -152,6 +152,7 @@ async function boot() {
   wireEditor();
   wireExpenses();
   wireBookings();
+  wireJournal();
   wireVersions();
 
   const first = $("#day0");
@@ -159,6 +160,7 @@ async function boot() {
 
   loadExpenses().catch(e => console.error("expenses load failed", e));
   loadBookingsData().catch(e => console.error("bookings load failed", e));
+  loadJournal().catch(e => console.error("journal load failed", e));
 }
 
 boot();

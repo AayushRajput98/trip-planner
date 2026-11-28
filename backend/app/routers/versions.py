@@ -19,6 +19,9 @@ RESTORE_ITEM_FN = {
     "days": lambda item: trip_service.add_day(item, op="restore_item"),
     "checklist": lambda item: trip_service.restore_checklist_item(item),
     "expenses": lambda item: trip_service.add_expense(item, op="restore_item"),
+    "bookings": lambda item: trip_service.add_booking(item, op="restore_item"),
+    "documents": lambda item: trip_service.add_document(item, op="restore_item"),
+    "journal": lambda item: trip_service.add_journal_entry(item, op="restore_item"),
 }
 
 

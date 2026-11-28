@@ -15,6 +15,7 @@ CHECKLIST_FILE = RESOURCE_FILES["checklist"]
 EXPENSES_FILE = RESOURCE_FILES["expenses"]
 BOOKINGS_FILE = RESOURCE_FILES["bookings"]
 DOCUMENTS_FILE = RESOURCE_FILES["documents"]
+JOURNAL_FILE = RESOURCE_FILES["journal"]
 
 REFERENCE_SECTIONS = {"food", "stays", "fuelStops", "variants", "notes", "sources", "photoUrls", "photoWiki"}
 
@@ -312,6 +313,92 @@ def delete_document(document_id: str) -> None:
     if len(new_documents) == len(documents):
         raise NotFoundError(f"No document {document_id!r}")
     _save("documents", DOCUMENTS_FILE, new_documents, "delete_document")
+
+
+# ---- journal (what actually happened each day) ----------------------------
+JOURNAL_KINDS = {"travel", "food", "coffee", "sight", "stay", "shop", "fun", "note"}
+
+
+def _clean_bullets(bullets: Any) -> list[dict]:
+    if not isinstance(bullets, list):
+        raise ValidationError("bullets must be a list")
+    out = []
+    for b in bullets:
+        if isinstance(b, str):
+            b = {"text": b}
+        if not isinstance(b, dict) or not str(b.get("text") or "").strip():
+            raise ValidationError("every bullet needs some text")
+        kind = b.get("kind") or "note"
+        if kind not in JOURNAL_KINDS:
+            raise ValidationError(f"Unknown bullet kind {kind!r} (use one of {sorted(JOURNAL_KINDS)})")
+        clean = {"text": str(b["text"]).strip(), "kind": kind}
+        for key in ("time", "place"):
+            if b.get(key):
+                clean[key] = str(b[key]).strip()
+        out.append(clean)
+    return out
+
+
+def _sorted_journal(entries: list[dict]) -> list[dict]:
+    return sorted(entries, key=lambda e: e.get("date") or "")
+
+
+def list_journal() -> list[dict]:
+    return _sorted_journal(storage.load_json(JOURNAL_FILE, []))
+
+
+def _find_journal_index(entries: list[dict], entry_id: str) -> int:
+    for i, e in enumerate(entries):
+        if e.get("id") == entry_id:
+            return i
+    raise NotFoundError(f"No journal entry {entry_id!r}")
+
+
+def add_journal_entry(entry: dict, op: str = "add_journal_entry") -> dict:
+    entries = storage.load_json(JOURNAL_FILE, [])
+    entry = dict(entry)
+    if not entry.get("date"):
+        raise ValidationError("A journal entry needs a date (YYYY-MM-DD)")
+    entry["id"] = entry.get("id") or uuid.uuid4().hex[:8]
+    entry["bullets"] = _clean_bullets(entry.get("bullets") or [])
+    if any(e["id"] == entry["id"] for e in entries):
+        raise ValidationError(f"Journal entry {entry['id']!r} already exists")
+    entries.append(entry)
+    _save("journal", JOURNAL_FILE, _sorted_journal(entries), op)
+    return entry
+
+
+def update_journal_entry(entry_id: str, patch: dict) -> dict:
+    entries = storage.load_json(JOURNAL_FILE, [])
+    idx = _find_journal_index(entries, entry_id)
+    entry = entries[idx]
+    patch = dict(patch)
+    if patch.get("bullets") is not None:
+        patch["bullets"] = _clean_bullets(patch["bullets"])
+    if "date" in patch and not patch["date"]:
+        raise ValidationError("A journal entry needs a date (YYYY-MM-DD)")
+    _merge_patch(entry, patch, protected_keys={"id", "date"})
+    entry.setdefault("bullets", [])
+    entries[idx] = entry
+    _save("journal", JOURNAL_FILE, _sorted_journal(entries), "update_journal_entry")
+    return entry
+
+
+def add_journal_bullets(entry_id: str, bullets: list) -> dict:
+    entries = storage.load_json(JOURNAL_FILE, [])
+    idx = _find_journal_index(entries, entry_id)
+    entry = entries[idx]
+    entry["bullets"] = list(entry.get("bullets") or []) + _clean_bullets(bullets)
+    _save("journal", JOURNAL_FILE, _sorted_journal(entries), "add_journal_bullets")
+    return entry
+
+
+def delete_journal_entry(entry_id: str) -> None:
+    entries = storage.load_json(JOURNAL_FILE, [])
+    new_entries = [e for e in entries if e["id"] != entry_id]
+    if len(new_entries) == len(entries):
+        raise NotFoundError(f"No journal entry {entry_id!r}")
+    _save("journal", JOURNAL_FILE, new_entries, "delete_journal_entry")
 
 
 # ---- restore ---------------------------------------------------------------

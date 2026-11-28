@@ -124,6 +124,8 @@ def _label(resource: str, item: dict) -> str:
         label = item.get("label") or "a document"
         person = item.get("person")
         return f"{label} ({person})" if person else label
+    if resource == "journal":
+        return item.get("title") or item.get("date") or "a journal day"
     return str(item.get("id", "an item"))
 
 

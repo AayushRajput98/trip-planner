@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title id="pageTitle">TripCraft</title>
-<link rel="stylesheet" href="css/style.css?v=20261128">
+<link rel="stylesheet" href="css/style.css?v=20261128b">
 </head>
 <body>
 
@@ -55,6 +55,10 @@
       <button class="tabbtn" data-tab="itinerary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         Itinerary
+      </button>
+      <button class="tabbtn" data-tab="journal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h5"/></svg>
+        Journal
       </button>
       <button class="tabbtn" data-tab="expenses">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v3M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H8"/><circle cx="16" cy="14" r="1.2" fill="currentColor"/></svg>
@@ -196,6 +200,31 @@
   </div>
 
   <!-- ============================================================ -->
+  <!-- TAB: Journal                                                  -->
+  <!-- ============================================================ -->
+  <div id="tab-journal" class="tabpanel" hidden>
+    <section id="journal">
+      <div class="section-head">
+        <h2>Trip Journal</h2>
+        <button class="btn" id="btnAddJournal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Log a day
+        </button>
+      </div>
+      <div class="zero-state" id="journalEmpty" hidden>
+        <div class="zero-ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h5"/></svg></div>
+        <div class="zero-title">Nothing logged yet</div>
+        <div class="zero-sub">What you actually did each day — where you went, what you ate, what was worth it — as a few quick bullets.</div>
+      </div>
+      <div id="journalContent" hidden>
+        <div class="jstats" id="journalStats"></div>
+        <div class="histfilter" id="journalFilter"></div>
+        <div id="journalDays"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================ -->
   <!-- TAB: Expenses                                                 -->
   <!-- ============================================================ -->
   <div id="tab-expenses" class="tabpanel" hidden>
@@ -284,6 +313,7 @@
           <button class="chipbtn" data-resource="expenses">Expenses</button>
           <button class="chipbtn" data-resource="bookings">Bookings</button>
           <button class="chipbtn" data-resource="documents">Travel documents</button>
+          <button class="chipbtn" data-resource="journal">Journal</button>
         </div>
         <div id="timeline"></div>
       </div>
@@ -436,14 +466,15 @@
   </div>
 </div>
 
-<script src="js/config.js?v=20261128"></script>
-<script src="js/icons.js?v=20261128"></script>
-<script src="js/api.js?v=20261128"></script>
-<script src="js/render.js?v=20261128"></script>
-<script src="js/editor.js?v=20261128"></script>
-<script src="js/expenses.js?v=20261128"></script>
-<script src="js/bookings.js?v=20261128"></script>
-<script src="js/versions.js?v=20261128"></script>
-<script src="js/app.js?v=20261128"></script>
+<script src="js/config.js?v=20261128b"></script>
+<script src="js/icons.js?v=20261128b"></script>
+<script src="js/api.js?v=20261128b"></script>
+<script src="js/render.js?v=20261128b"></script>
+<script src="js/editor.js?v=20261128b"></script>
+<script src="js/expenses.js?v=20261128b"></script>
+<script src="js/bookings.js?v=20261128b"></script>
+<script src="js/versions.js?v=20261128b"></script>
+<script src="js/journal.js?v=20261128b"></script>
+<script src="js/app.js?v=20261128b"></script>
 </body>
 </html>

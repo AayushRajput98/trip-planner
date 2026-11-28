@@ -128,3 +128,45 @@ def test_expense_shared_by_round_trips_and_defaults_to_everyone():
         "date": "2026-11-28", "amount": 1, "paidBy": "Upen", "sharedBy": [],
     })
     assert empty.status_code in (400, 422)
+
+
+def test_journal_entry_crud_bullets_and_trash_restore():
+    created = client.post("/api/journal", headers=edit_headers("Aayush"), json={
+        "date": "2026-11-28", "title": "Delhi → Pushkar", "dayRef": "Day 1",
+        "bullets": [
+            {"text": "Started from Vasant Kunj", "time": "06:30", "place": "Vasant Kunj", "kind": "travel"},
+            {"text": "Laal maas", "kind": "food"},
+        ],
+    })
+    assert created.status_code == 200, created.text
+    entry = created.json()
+    assert [b["kind"] for b in entry["bullets"]] == ["travel", "food"]
+
+    bad = client.post("/api/journal", headers=AUTH, json={"date": "2026-11-29", "bullets": [{"text": "x", "kind": "nope"}]})
+    assert bad.status_code in (400, 422)
+
+    appended = client.post(f"/api/journal/{entry['id']}/bullets", headers=AUTH, json=[{"text": "TT with Upen", "kind": "fun"}])
+    assert appended.status_code == 200
+    assert appended.json()["bullets"][-1]["text"] == "TT with Upen"
+
+    # Service also accepts plain-string bullets (MCP convenience).
+    from app.services import trip_service
+    trip_service.add_journal_bullets(entry["id"], ["Slept early"])
+
+    patched = client.put(f"/api/journal/{entry['id']}", headers=AUTH, json={"highlight": "Laal maas", "title": None})
+    assert patched.status_code == 200
+    assert patched.json()["highlight"] == "Laal maas" and "title" not in patched.json()
+
+    # Entries come back sorted by date regardless of insert order.
+    client.post("/api/journal", headers=AUTH, json={"date": "2026-11-27", "bullets": [{"text": "Packed"}]})
+    dates = [e["date"] for e in client.get("/api/journal").json()]
+    assert dates == ["2026-11-27", "2026-11-28"]
+
+    assert client.delete(f"/api/journal/{entry['id']}", headers=AUTH).status_code == 200
+    trash = client.get("/api/versions/trash").json()
+    assert any(r["resource"] == "journal" and r["id"] == entry["id"] for r in trash)
+    restored = client.post(f"/api/versions/trash/journal/{entry['id']}/restore", headers=AUTH)
+    assert restored.status_code == 200, restored.text
+    assert len(restored.json()["bullets"]) == 4
+
+    assert client.post("/api/journal", json={"date": "2026-11-30"}).status_code == 401

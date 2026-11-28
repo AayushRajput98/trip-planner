@@ -28,6 +28,7 @@ RESTORE_ITEM_FN = {
     "expenses": lambda item: trip_service.add_expense(item, op="restore_item"),
     "bookings": lambda item: trip_service.add_booking(item, op="restore_item"),
     "documents": lambda item: trip_service.add_document(item, op="restore_item"),
+    "journal": lambda item: trip_service.add_journal_entry(item, op="restore_item"),
 }
 
 RESOURCE_URL = f"{PUBLIC_BASE_URL}/mcp"
@@ -40,13 +41,14 @@ mcp = MCPServer(
         "Tools for reading and editing a family road-trip itinerary: trip meta, budget "
         "config, day-by-day timetable (with a planned/visited/skipped status per stop), "
         "food/stay/fuel/variant/notes reference tables, a packing checklist, an expense "
-        "log, hotel bookings, and a per-person shelf of ID document links. Call get_trip() "
+        "log, hotel bookings, a per-person shelf of ID document links, and a trip journal of "
+        "what actually happened each day (short bullets). Call get_trip() "
         "first to see the whole plan before editing. Nothing is ever destroyed: every edit "
         "(including deletes) becomes a new version, and every mutating tool takes an "
         "optional `message` explaining the change, shown in the trip's History. Use "
         "list_versions/get_version/restore_version to browse and roll back a whole "
         "resource, or list_recently_deleted/restore_deleted_item to bring back one deleted "
-        "day/checklist item/expense/booking/document without touching anything else."
+        "day/checklist item/expense/booking/document/journal entry without touching anything else."
     ),
     auth_server_provider=oauth_provider,
     auth=AuthSettings(
@@ -327,9 +329,67 @@ def delete_document(document_id: str, message: str | None = None) -> dict:
 
 
 @mcp.tool()
+def list_journal() -> list[dict]:
+    """List trip journal entries (one per day, oldest first): what actually
+    happened, as short bullets with optional time, place and kind."""
+    return trip_service.list_journal()
+
+
+@mcp.tool()
+def add_journal_entry(
+    date: str,
+    bullets: list[Any],
+    title: str | None = None,
+    dayRef: str | None = None,
+    highlight: str | None = None,
+    message: str | None = None,
+) -> dict:
+    """Add one day to the trip journal. `date` is YYYY-MM-DD; `title` is a
+    short line like "Delhi → Jaipur → Pushkar"; `dayRef` optionally names the
+    itinerary day it maps to (e.g. "Day 1"); `highlight` is the best bit of
+    the day. Bullets are kept in the order given; each is {"text", "time"?,
+    "place"?, "kind"?} (a plain string also works). `kind` picks the icon:
+    travel, food, coffee, sight, stay, shop, fun, or note (default); `time`
+    is free text like "06:30" or "~2am". `message` is an optional
+    note on why, shown in the trip's History."""
+    entry: dict[str, Any] = {"date": date, "bullets": bullets}
+    for key, val in (("title", title), ("dayRef", dayRef), ("highlight", highlight)):
+        if val is not None:
+            entry[key] = val
+    with edit_context.editing(actor="Claude", message=message):
+        return trip_service.add_journal_entry(entry)
+
+
+@mcp.tool()
+def add_journal_bullets(entry_id: str, bullets: list[Any], message: str | None = None) -> dict:
+    """Append bullets to the end of an existing journal entry (by its id, see
+    list_journal). Same bullet shape as add_journal_entry."""
+    with edit_context.editing(actor="Claude", message=message):
+        return trip_service.add_journal_bullets(entry_id, bullets)
+
+
+@mcp.tool()
+def update_journal_entry(entry_id: str, patch: dict[str, Any], message: str | None = None) -> dict:
+    """Merge `patch` into a journal entry (e.g. {"title": ...} or a full
+    replacement {"bullets": [...]}). Set a key to null to remove it. Nothing
+    is destroyed; every edit is a version in the trip's History."""
+    with edit_context.editing(actor="Claude", message=message):
+        return trip_service.update_journal_entry(entry_id, patch)
+
+
+@mcp.tool()
+def delete_journal_entry(entry_id: str, message: str | None = None) -> dict:
+    """Delete a journal entry by id. It can be brought back with
+    restore_deleted_item("journal", entry_id)."""
+    with edit_context.editing(actor="Claude", message=message):
+        trip_service.delete_journal_entry(entry_id)
+    return {"ok": True}
+
+
+@mcp.tool()
 def list_versions(resource: str, limit: int = 20) -> list[dict]:
     """List recent versions of one resource (meta, budget, days, reference,
-    checklist, expenses, bookings, or documents), newest first — version
+    checklist, expenses, bookings, documents, or journal), newest first — version
     number, timestamp, actor, what changed, and any message. Use get_version
     to see a version's full content, or restore_version to roll back to one."""
     return versioning.list_history(resource, limit=limit)
@@ -368,8 +428,8 @@ def list_recently_deleted() -> list[dict]:
 @mcp.tool()
 def restore_deleted_item(resource: str, item_id: str, message: str | None = None) -> dict:
     """Bring back one deleted item by resource ("days", "checklist",
-    "expenses", "bookings", or "documents") and its id (a day's `n`, or a
-    checklist/expense/booking/document `id` — see list_recently_deleted).
+    "expenses", "bookings", "documents", or "journal") and its id (a day's `n`,
+    or a checklist/expense/booking/document/journal `id` — see list_recently_deleted).
     Fails if something new has since reused that id."""
     if resource not in RESTORE_ITEM_FN:
         raise ValueError(f"{resource!r} has no per-item trash (not a collection)")

@@ -147,6 +147,11 @@ const Api = {
   addDocument: entry => api("/api/documents", { method: "POST", body: entry }),
   deleteDocument: id => api(`/api/documents/${id}`, { method: "DELETE" }),
 
+  listJournal: () => api("/api/journal"),
+  addJournalEntry: entry => api("/api/journal", { method: "POST", body: entry }),
+  updateJournalEntry: (id, patch) => api(`/api/journal/${id}`, { method: "PUT", body: patch }),
+  deleteJournalEntry: id => api(`/api/journal/${id}`, { method: "DELETE" }),
+
   /* Multipart upload — can't go through api()'s JSON-only fetch wrapper,
      since the browser needs to set its own multipart boundary header. */
   uploadFile: async file => {

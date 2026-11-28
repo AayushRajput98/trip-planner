@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from .config import ALLOWED_ORIGINS, DATA_DIR
 from .errors import NotFoundError, ValidationError
 from .mcp_server import build_mcp_inner_app
-from .routers import bookings, budget, checklist, days, documents, expenses, meta, reference, trip, uploads, versions
+from .routers import bookings, budget, checklist, days, documents, expenses, journal, meta, reference, trip, uploads, versions
 from .storage import ensure_seeded
 from .versioning import ensure_baselines
 
@@ -63,6 +63,7 @@ app.include_router(checklist.router)
 app.include_router(expenses.router)
 app.include_router(bookings.router)
 app.include_router(documents.router)
+app.include_router(journal.router)
 app.include_router(uploads.router)
 app.include_router(versions.router)
 

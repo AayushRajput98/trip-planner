@@ -423,3 +423,72 @@ body.dark .booking-status.is-confirmed,body.dark .booking-status.is-pending{back
 .sharedby-opts{display:flex;flex-wrap:wrap;gap:8px 16px}
 .field .sharedby-opt{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:.88rem;color:var(--ink);cursor:pointer}
 .field .sharedby-opt input{width:auto;padding:0;margin:0}
+
+/* ---- Journal tab ---- */
+:root{--jcoffee:#7a5230;--jshop:#8a4f8a}
+body.dark{--jcoffee:#c49a6c;--jshop:#c08ac0}
+.jstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.jstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+       display:flex;flex-direction:column;border-top:3px solid var(--gold)}
+.jstat-n{font:700 1.5rem/1.1 var(--serif);color:var(--maroon);font-variant-numeric:tabular-nums}
+.jstat-l{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.chipbtn .jchip-ico{display:inline-flex;vertical-align:-2px;margin-right:5px}
+.chipbtn.on .jchip-ico{color:inherit !important}
+.jchip-n{opacity:.6;margin-left:3px}
+.jday{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden;
+      box-shadow:0 2px 10px rgba(0,0,0,.04);animation:tabIn .36s ease both}
+.jday-head{display:flex;gap:16px;align-items:center;padding:16px 20px;
+           background:linear-gradient(100deg,var(--sand),transparent 75%);border-bottom:1px dashed var(--line)}
+.jstamp{width:78px;flex:none;border-radius:14px;background:var(--maroon);color:#fff;text-align:center;
+        padding:8px 4px 7px;display:flex;flex-direction:column;box-shadow:0 6px 16px rgba(107,29,29,.25);
+        transform:rotate(-2.5deg)}
+body.dark .jstamp{color:#171512;box-shadow:none}
+.jstamp-day{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.85}
+.jstamp-date{font:700 1.12rem/1.2 var(--serif)}
+.jstamp-wd{font-size:.6rem;letter-spacing:.12em;opacity:.75;font-weight:600}
+.jday-main{flex:1;min-width:0}
+.jtitle{font-weight:700;font-size:1.05rem;color:var(--ink)}
+.jroute{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.jroute-stop{font-weight:700;font-size:1.02rem;color:var(--ink)}
+.jroute-arrow{color:var(--gold);display:inline-flex}
+.jday-sub{font-size:.78rem;color:var(--muted);margin-top:3px}
+.jday-actions{display:flex;gap:6px;flex:none}
+.jday-actions .icon-btn{width:32px;height:32px}
+.jhighlight{display:flex;gap:8px;align-items:flex-start;margin:14px 20px 0;padding:10px 14px;border-radius:10px;
+            background:var(--sand);border-left:4px solid var(--gold);font-size:.88rem}
+.jhighlight svg{color:var(--gold);flex:none;margin-top:2px;fill:var(--gold)}
+.jlist{list-style:none;margin:0;padding:16px 20px 8px;position:relative}
+.jbullet{display:flex;gap:14px;position:relative;padding-bottom:14px;animation:popIn .3s ease both}
+.jbullet:not(:last-child)::after{content:"";position:absolute;left:16px;top:34px;bottom:0;
+                                 border-left:2px dotted var(--line)}
+.jicon{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+       color:var(--k);background:var(--card);border:2px solid var(--k);position:relative;z-index:1}
+.jbody{flex:1;min-width:0;padding-top:5px}
+.jmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:3px}
+.jtime,.jplace{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;
+               padding:2px 8px;border-radius:12px;background:var(--sand)}
+.jtime{color:var(--rust);font-variant-numeric:tabular-nums}
+.jplace{color:var(--muted)}
+.jtext{font-size:.93rem;color:var(--ink)}
+.jnone{padding:14px 20px;margin:0}
+@media(max-width:560px){
+  .jday-head{flex-wrap:wrap;padding:14px}
+  .jday-actions{width:100%;justify-content:flex-end;margin-top:-6px}
+  .jlist{padding:14px 14px 6px}
+  .jhighlight{margin:12px 14px 0}
+  .jstamp{width:68px}
+}
+@media(prefers-reduced-motion:reduce){ .jday,.jbullet{animation:none} }
+@media print{ .jday-actions,#btnAddJournal,#journalFilter{display:none} .jday{break-inside:avoid} }
+
+/* Journal edit form */
+#j_rows{max-height:46vh;overflow-y:auto;margin-bottom:8px}
+.jedit-row{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;
+           flex-direction:column;gap:6px;background:var(--sand)}
+.jedit-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.jedit-row .jedit-top [data-f="time"]{width:84px;flex:none}
+.jedit-row .jedit-top select{width:128px;flex:none}
+.jedit-row .jedit-top [data-f="place"]{flex:1 1 150px;min-width:0;width:auto}
+.jedit-top .icon-btn{width:30px;height:30px;flex:none}
+.jedit-row input,.jedit-row select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;
+           font:inherit;font-size:.86rem;background:var(--card);color:var(--ink);width:100%}

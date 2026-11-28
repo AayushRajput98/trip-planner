@@ -11,6 +11,7 @@ RESOURCE_FILES = {
     "expenses": "expenses.json",
     "bookings": "bookings.json",
     "documents": "documents.json",
+    "journal": "journal.json",
 }
 
 RESOURCE_DEFAULTS = {
@@ -22,6 +23,7 @@ RESOURCE_DEFAULTS = {
     "expenses": [],
     "bookings": [],
     "documents": [],
+    "journal": [],
 }
 
 # "dict" resources diff by top-level key; "list" resources diff by item id.
@@ -34,6 +36,7 @@ RESOURCE_KIND = {
     "expenses": "list",
     "bookings": "list",
     "documents": "list",
+    "journal": "list",
 }
 
 # Only collections (list-kind resources) support per-item trash/restore.
@@ -43,4 +46,5 @@ RESOURCE_ID_KEY = {
     "expenses": "id",
     "bookings": "id",
     "documents": "id",
+    "journal": "id",
 }

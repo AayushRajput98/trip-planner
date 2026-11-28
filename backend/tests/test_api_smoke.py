@@ -107,3 +107,24 @@ def test_percent_encoded_message_header_round_trips():
 def test_unknown_resource_is_rejected():
     res = client.get("/api/versions/not-a-real-resource")
     assert res.status_code == 400
+
+
+def test_expense_shared_by_round_trips_and_defaults_to_everyone():
+    auth_headers = AUTH
+    two = client.post("/api/expenses", headers=auth_headers, json={
+        "date": "2026-11-28", "amount": 620, "paidBy": "Vikrant",
+        "sharedBy": ["Vikrant", "Aayush", "Aayush"], "note": "Curious Life",
+    })
+    assert two.status_code == 200, two.text
+    assert two.json()["sharedBy"] == ["Vikrant", "Aayush"]
+
+    everyone = client.post("/api/expenses", headers=auth_headers, json={
+        "date": "2026-11-28", "amount": 300, "paidBy": "Upen",
+    })
+    assert everyone.status_code == 200
+    assert "sharedBy" not in everyone.json()
+
+    empty = client.post("/api/expenses", headers=auth_headers, json={
+        "date": "2026-11-28", "amount": 1, "paidBy": "Upen", "sharedBy": [],
+    })
+    assert empty.status_code in (400, 422)

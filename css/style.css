@@ -418,3 +418,8 @@ footer a{color:var(--gold)}
 .booking-status.is-confirmed{color:var(--green);border-color:var(--green);background:#eef6f1}
 .booking-status.is-pending{color:var(--warn);border-color:var(--warn);background:#fdf3ec}
 body.dark .booking-status.is-confirmed,body.dark .booking-status.is-pending{background:var(--sand)}
+
+/* "Shared by" checkboxes in the expense forms */
+.sharedby-opts{display:flex;flex-wrap:wrap;gap:8px 16px}
+.field .sharedby-opt{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:.88rem;color:var(--ink);cursor:pointer}
+.field .sharedby-opt input{width:auto;padding:0;margin:0}

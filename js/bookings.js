@@ -174,14 +174,17 @@ function expenseForBookingForm(booking, parsed) {
     <div class="field"><label>Whose expense is this?</label><select id="eb_paidBy">
       ${MEMBERS.map(m => `<option value="${m}" ${m===defaultName?"selected":""}>${m === defaultName ? `${m} (you)` : m}</option>`).join("")}
     </select></div>
+    ${sharedByField("eb")}
     ${field("Category", "eb_category", "Stay")}
     ${field("Note", "eb_note", booking.hotel)}
   `, async () => {
+    const sharedBy = readSharedBy("eb");
     await Api.addExpense({
       date: $("#eb_date").value,
       amount: parseFloat($("#eb_amount").value),
       currency: parsed.currency || "INR",
       paidBy: $("#eb_paidBy").value,
+      sharedBy,
       category: $("#eb_category").value.trim() || null,
       note: $("#eb_note").value.trim() || null,
     });

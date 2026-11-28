@@ -228,6 +228,18 @@ def add_expense(entry: dict, op: str = "add_expense") -> dict:
     expenses = storage.load_json(EXPENSES_FILE, [])
     entry = dict(entry)
     entry["id"] = entry.get("id") or uuid.uuid4().hex[:8]
+    if "sharedBy" in entry:
+        shared = entry["sharedBy"]
+        if shared is None:
+            del entry["sharedBy"]
+        else:
+            if not isinstance(shared, list) or not all(isinstance(n, str) and n.strip() for n in shared):
+                raise ValidationError("sharedBy must be a list of traveller names")
+            # de-dupe, keep order
+            shared = list(dict.fromkeys(n.strip() for n in shared))
+            if not shared:
+                raise ValidationError("sharedBy needs at least one name (omit it to split with everyone)")
+            entry["sharedBy"] = shared
     if any(e["id"] == entry["id"] for e in expenses):
         raise ValidationError(f"Expense {entry['id']!r} already exists")
     expenses.append(entry)

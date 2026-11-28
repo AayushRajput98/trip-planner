@@ -105,6 +105,9 @@ class Expense(BaseModel):
     amount: float
     currency: str = "INR"
     paidBy: str
+    # Who shares this expense. Omitted/None means everyone on the trip, so
+    # expenses logged before this field existed keep splitting evenly.
+    sharedBy: list[str] | None = None
     category: str | None = None
     note: str | None = None
     dayRef: str | None = None

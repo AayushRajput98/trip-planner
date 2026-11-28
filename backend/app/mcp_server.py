@@ -210,16 +210,22 @@ def add_expense(
     amount: float,
     paidBy: str,
     currency: str = "INR",
+    sharedBy: list[str] | None = None,
     category: str | None = None,
     note: str | None = None,
     dayRef: str | None = None,
     message: str | None = None,
 ) -> dict:
     """Log an expense: date (YYYY-MM-DD), amount, who paid, and optionally
-    currency, a category, a note, and which day it belongs to. `message` is
+    currency, who shares it, a category, a note, and which day it belongs to.
+    `sharedBy` lists the travellers the cost is split between (e.g.
+    ["Vikrant", "Aayush"]); leave it out to split it evenly across everyone
+    on the trip. The payer doesn't have to be in it. `message` is
     a separate optional note on *why*, shown in the trip's History (not the
     same as `note`, which is part of the expense record itself)."""
     entry = {"date": date, "amount": amount, "paidBy": paidBy, "currency": currency}
+    if sharedBy is not None:
+        entry["sharedBy"] = sharedBy
     if category is not None:
         entry["category"] = category
     if note is not None:

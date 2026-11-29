@@ -1,6 +1,6 @@
 /* ============================================================================
    EXPENSES — flat expense log: list, per-payer totals, add/delete, and a
-   running "who owes whom" split evenly across the three travellers.
+   running person-to-person "who owes whom", split per expense.
    ========================================================================== */
 let EXPENSES = [];
 const MEMBERS = ["Aayush", "Upen", "Vikrant"];
@@ -49,6 +49,40 @@ function computeSettlement(expenses, members) {
     if (creditors[j].amt < 0.5) j++;
   }
   return { total, paid, owed, net, transactions };
+}
+
+/* Person-to-person ledger: for every expense, each sharer other than the
+   payer owes the payer their slice. Debts in both directions between the
+   same two people cancel out, leaving one "X owes Y" per pair, with the
+   expenses behind it. Unlike computeSettlement's simplified transfers this
+   never re-routes a debt through a third person, so a two-person split like
+   "A owes B half the coffee" always shows up between A and B. Each pair's
+   amounts sum to the same net balances computeSettlement reports. */
+function computePairwise(expenses, members) {
+  const key = (a, b) => (a < b ? a + "|" + b : b + "|" + a);
+  const pairs = {};
+  expenses.forEach(e => {
+    if (!members.includes(e.paidBy)) return;
+    const sharers = expenseSharers(e, members);
+    const slice = e.amount / sharers.length;
+    sharers.forEach(m => {
+      if (m === e.paidBy) return;
+      const k = key(m, e.paidBy);
+      const p = pairs[k] || (pairs[k] = { items: [], bal: 0 });
+      // bal > 0 means the alphabetically-first person is owed money
+      const [first] = k.split("|");
+      p.bal += (e.paidBy === first ? slice : -slice);
+      p.items.push({ debtor: m, creditor: e.paidBy, amount: slice, note: e.note || e.category || "Expense", date: e.date });
+    });
+  });
+  return Object.entries(pairs)
+    .map(([k, p]) => {
+      const [a, b] = k.split("|");
+      const from = p.bal > 0 ? b : a, to = p.bal > 0 ? a : b;
+      return { from, to, amount: Math.abs(p.bal), items: p.items };
+    })
+    .filter(p => p.amount >= 0.5)
+    .sort((x, y) => y.amount - x.amount);
 }
 
 /* "Everyone" or the names, for the expense list. */
@@ -131,24 +165,52 @@ function settleRows(transactions, R, compact) {
     </div>`).join("")}</div>`;
 }
 
+/* One row per pair, with the expenses that make up the amount underneath. */
+function pairRows(pairs, R) {
+  if (!pairs.length) {
+    return `<div class="settle-balanced">${icon("checkCircle", 15)} Everyone's settled up — nothing owed either way.</div>`;
+  }
+  return `<div class="settle-rows">${pairs.map(p => `
+    <details class="settle-pair">
+      <summary class="settle-row">
+        <span class="settle-who settle-from">${p.from}</span>
+        <span class="settle-arrow">→</span>
+        <span class="settle-who settle-to">${p.to}</span>
+        <span class="settle-amt">${R(p.amount)}</span>
+      </summary>
+      <ul class="settle-breakdown">${p.items.map(it => `
+        <li><span>${it.date ? it.date.slice(5) + " · " : ""}${it.note}</span>
+          <span class="${it.debtor === p.from ? "" : "settle-credit"}">${it.debtor === p.from ? "+" : "−"}${R(it.amount)}</span></li>`).join("")}
+      </ul>
+    </details>`).join("")}</div>`;
+}
+
 function renderSettleUp(R) {
   const s = computeSettlement(EXPENSES, MEMBERS);
+  const pairs = computePairwise(EXPENSES, MEMBERS);
+  const shortcut = s.transactions.length && s.transactions.length < pairs.length
+    ? `<div class="settle-shortcut">
+        <div class="n">Shortcut: the same balances settle in ${s.transactions.length} transfer${s.transactions.length===1?"":"s"}</div>
+        ${settleRows(s.transactions, R, true)}
+      </div>` : "";
 
   $("#settleUpCard").innerHTML = `
     <div class="tile-head">
       <div class="tile-ico">${icon("person", 18)}</div>
       <div>
         <div class="tile-title">Settle up</div>
-        <div class="tile-sub">Each expense split between the people who shared it — adjusts as you add more</div>
+        <div class="tile-sub">Who owes whom, person to person. Each expense is split between the people who shared it. Tap a row to see the expenses behind it.</div>
       </div>
     </div>
-    ${settleRows(s.transactions, R, false)}`;
+    ${pairRows(pairs, R)}
+    ${shortcut}
+    <div class="n" style="margin-top:10px">${MEMBERS.map(m => `${m}: paid ${R(s.paid[m] || 0)}, share ${R(s.owed[m])}`).join(" · ")}</div>`;
 
   $("#overviewSettle").innerHTML = `
     <div style="margin:14px 0 10px;border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);font-size:.82rem">
       ${icon("person",13)} Who owes whom
     </div>
-    ${settleRows(s.transactions, R, true)}
+    ${settleRows(pairs, R, true)}
     <div class="n" style="margin-top:8px">Based on ${EXPENSES.length} logged expense${EXPENSES.length===1?"":"s"} · ${MEMBERS.map(m => `${m}'s share ${R(s.owed[m])}`).join(", ")}</div>`;
 }
 

@@ -398,6 +398,15 @@ footer a{color:var(--gold)}
 .settle-who{font-weight:700;color:var(--ink)}
 .settle-arrow{color:var(--muted);font-weight:700}
 .settle-amt{margin-left:auto;font-weight:700;color:var(--maroon);font-variant-numeric:tabular-nums}
+.settle-pair summary{list-style:none;cursor:pointer}
+.settle-pair summary::-webkit-details-marker{display:none}
+.settle-pair[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.settle-breakdown{list-style:none;margin:0;padding:6px 12px 8px;background:var(--sand);border-radius:0 0 8px 8px;
+  border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
+.settle-breakdown li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-variant-numeric:tabular-nums}
+.settle-credit{color:var(--green)}
+.settle-shortcut{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.settle-shortcut .n{margin-bottom:6px}
 .settle-balanced{display:flex;align-items:center;gap:7px;color:var(--green);font-size:.88rem;padding:6px 0}
 
 /* ---- Bookings tab ---- */
